@@ -1,0 +1,105 @@
+[project]
+name = "parakeet-asr"
+version = "0.1.0"
+description = "OpenAI-compatible container serving Parakeet TDT 0.6B v3 for batch transcription with VAD-based chunking"
+readme = "README.md"
+requires-python = ">=3.14"
+authors = [{ name = "Sergey Alexandrov", email = "alexandrov88@gmail.com" }]
+dependencies = [
+  "fastapi>=0.139.2",
+  "huggingface-hub>=1.24.0",
+  "numpy>=2.5.1",
+  # Pinned exactly: we depend on onnx-asr's private VAD internals
+  # (vad._encode / vad._find_segments). See .claude/CLAUDE.md "onnx-asr version pin".
+  "onnx-asr==0.12.0",
+  "pydantic-settings>=2.14.2",
+  "python-multipart>=0.0.32",
+  "uvicorn>=0.51.0",
+]
+
+[project.scripts]
+parakeet-asr = "parakeet_asr.cli:main"
+
+[project.optional-dependencies]
+# The ONNX Runtime backend is variant-selected: the CPU image installs `cpu`,
+# the CUDA image installs `cuda`. onnxruntime-gpu bundles the CPU provider too,
+# and [cuda,cudnn] pulls the CUDA/cuDNN libraries as pip wheels (no CUDA base
+# image needed). Exactly one of these must be installed.
+cpu = ["onnxruntime>=1.27.0"]
+# Pinned to the 1.26 line: it is the last onnxruntime-gpu that targets CUDA 12,
+# whose CUDA/cuDNN pip wheels are published. 1.27 moved to CUDA 13, whose
+# runtime wheels do not yet exist on any index.
+cuda = ["onnxruntime-gpu[cuda,cudnn]>=1.26.0,<1.27.0"]
+
+[dependency-groups]
+dev = [
+  "httpx2>=2.9.0",
+  "pytest>=9.1.1",
+  "pytest-asyncio>=1.4.0",
+  "pytest-cov>=7.1.0",
+  "ruff>=0.15.22",
+  "ty>=0.0.63",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.28,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.coverage.run]
+source = ["src/parakeet_asr"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+
+[tool.pytest.ini_options]
+addopts = ["--strict-markers", "--strict-config", "-v"]
+markers = [
+  "model: end-to-end test that downloads and runs the real model; skipped unless PARAKEET_TEST_MODEL is set",
+]
+python_classes = ["Test*"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+target-version = "py314"
+lint.select = ["ALL"]
+lint.ignore = [
+  "COM812",  # Trailing comma missing (conflicts with formatter)
+  "CPY001",  # Missing copyright notice at top of file
+]
+lint.pydocstyle.convention = "numpy"
+lint.per-file-ignores."tests/**/*.py" = [
+  "S101",  # Allow assert in tests
+  "ANN",  # Don't require type annotations in tests
+  "D",  # Don't require docstrings in tests
+  "PLR2004",  # Allow magic values in tests
+]
+lint.per-file-ignores."docker/**/*.py" = [
+  "INP001",  # Docker scripts are not part of a package
+]
+
+[tool.uv]
+# The two backends provide conflicting onnxruntime distributions; resolve them
+# as separate branches in the lockfile so both variants stay installable.
+# Local dev / tests use the CPU extra: `uv sync --extra cpu` (see the justfile).
+# The CUDA image builds with `--extra cuda`.
+conflicts = [[{ extra = "cpu" }, { extra = "cuda" }]]
+
+# The CUDA 12 / cuDNN runtime wheels that onnxruntime-gpu[cuda,cudnn] depends on
+# are published on both PyPI and NVIDIA's index; pin them to NVIDIA's index for
+# a stable source.
+[[tool.uv.index]]
+name = "nvidia"
+url = "https://pypi.nvidia.com"
+explicit = true
+
+[tool.uv.sources]
+nvidia-cuda-runtime-cu12 = { index = "nvidia" }
+nvidia-cuda-nvrtc-cu12 = { index = "nvidia" }
+nvidia-cufft-cu12 = { index = "nvidia" }
+nvidia-curand-cu12 = { index = "nvidia" }
+nvidia-cudnn-cu12 = { index = "nvidia" }
