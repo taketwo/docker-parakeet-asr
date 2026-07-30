@@ -57,6 +57,7 @@ skip_covered = false
 addopts = ["--strict-markers", "--strict-config", "-v"]
 markers = [
   "model: end-to-end test that downloads and runs the real model; skipped unless PARAKEET_TEST_MODEL is set",
+  "ffmpeg: needs the ffmpeg binary; skipped when it is not on PATH",
 ]
 python_classes = ["Test*"]
 python_files = ["test_*.py"]
