@@ -52,3 +52,4 @@ Ruff runs with **ALL diagnostics enabled** (with a few exceptions in `pyproject.
 
 - **Pydantic v2 / pydantic-settings** — Use `model_config = SettingsConfigDict(...)`, not `class Config`.
 - **FastAPI** — Use `Annotated[..., Depends(...)]` for dependencies. Runtime type imports need `# noqa: TC002/TC003`.
+- **Python 3.14** — Unparenthesized `except A, B:` is valid (PEP 758), not the removed Python 2 capture syntax. Don't "fix" it.
