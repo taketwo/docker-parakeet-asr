@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "OpenAI-compatible container serving Parakeet TDT 0.6B v3 for batch transcription with VAD-based chunking"
 readme = "README.md"
 requires-python = ">=3.14"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Sergey Alexandrov", email = "alexandrov88@gmail.com" }]
 dependencies = [
   "fastapi>=0.139.2",

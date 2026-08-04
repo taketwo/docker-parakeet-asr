@@ -130,3 +130,7 @@ just docker-down
 - `onnx-asr` is pinned exactly. Getting *raw* VAD regions — rather than the library's over-segmented merge — requires two private methods, so a patch release can break it. Upgrading means re-checking both against real audio.
 - `:cuda` pins `onnxruntime-gpu` to the 1.26 line, the last targeting CUDA 12. The 1.27 line moved to CUDA 13, whose runtime wheels are not published.
 - One request at a time; no streaming, no timestamps, no auth.
+
+## License
+
+This project is MIT licensed. The model weights it downloads at runtime are not part of it and carry their own terms: Parakeet TDT 0.6B v3 and the ONNX conversion are both [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/), which permits commercial use and requires attribution to NVIDIA.
