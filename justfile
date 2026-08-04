@@ -1,3 +1,8 @@
+# Which backend the dev container runs: cpu (default) or cuda
+onnx_variant := env("ONNX_VARIANT", "cpu")
+_profile := if onnx_variant =~ '^(cpu|cuda)$' { onnx_variant + "-dev" } else { error("ONNX_VARIANT must be 'cpu' or 'cuda', got '" + onnx_variant + "'") }
+_compose := "docker compose -f docker/compose.yaml --profile " + _profile
+
 # Show available commands
 default:
     @just --list
@@ -39,3 +44,19 @@ test-unit:
 # Run only integration tests
 test-integration:
     uv run pytest tests/integration/
+
+# Start dev environment (builds image if needed); ONNX_VARIANT=cuda for the GPU one
+docker-up:
+    {{_compose}} up -d --build
+
+# Stop dev environment
+docker-down:
+    {{_compose}} down
+
+# View container logs (pass args like: -f, --tail=50, etc.)
+docker-logs *ARGS:
+    {{_compose}} logs {{ARGS}}
+
+# Rebuild and restart dev environment
+docker-restart:
+    {{_compose}} up -d --build --force-recreate
