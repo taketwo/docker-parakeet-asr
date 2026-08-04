@@ -71,18 +71,18 @@ asyncio_mode = "auto"
 target-version = "py314"
 lint.select = ["ALL"]
 lint.ignore = [
-  "COM812",  # Trailing comma missing (conflicts with formatter)
-  "CPY001",  # Missing copyright notice at top of file
+  "COM812",                                 # Trailing comma missing (conflicts with formatter)
+  "CPY001",                                 # Missing copyright notice at top of file
 ]
 lint.pydocstyle.convention = "numpy"
 lint.per-file-ignores."tests/**/*.py" = [
-  "S101",  # Allow assert in tests
-  "ANN",  # Don't require type annotations in tests
-  "D",  # Don't require docstrings in tests
-  "PLR2004",  # Allow magic values in tests
+  "S101",                                   # Allow assert in tests
+  "ANN",                                    # Don't require type annotations in tests
+  "D",                                      # Don't require docstrings in tests
+  "PLR2004",                                # Allow magic values in tests
 ]
 lint.per-file-ignores."docker/**/*.py" = [
-  "INP001",  # Docker scripts are not part of a package
+  "INP001",                                 # Docker scripts are not part of a package
 ]
 
 [tool.uv]
