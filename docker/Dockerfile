@@ -21,11 +21,25 @@ WORKDIR /app
 # whether or not the source is mounted over it.
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv
 
-COPY . .
-
 # Install exactly one ONNX Runtime backend, chosen by the build arg.
 ARG ONNX_VARIANT
-RUN uv sync --frozen --no-dev --extra "${ONNX_VARIANT}"
+
+# Install the dependencies in their own layer, keyed only on the manifests. Copying
+# the whole tree first would tie this to every file in the repo, so editing a test
+# or the README would re-run the install -- which for the cuda variant means
+# re-downloading the CUDA wheels. README.md is mounted because pyproject.toml
+# declares it as the project readme and the build backend reads it.
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    --mount=type=bind,source=README.md,target=README.md \
+    uv sync --frozen --no-dev --no-install-project --extra "${ONNX_VARIANT}"
+
+COPY . .
+
+# Add the project itself; the dependencies above are already in place.
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev --extra "${ONNX_VARIANT}"
 
 # The CUDA/cuDNN libraries ship as pip wheels under site-packages/nvidia/*/lib,
 # which are not on the dynamic loader path. Without this, onnxruntime-gpu fails
