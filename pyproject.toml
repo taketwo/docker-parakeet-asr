@@ -27,11 +27,10 @@ parakeet-asr = "parakeet_asr.cli:main"
 # the CUDA image installs `cuda`. onnxruntime-gpu bundles the CPU provider too,
 # and [cuda,cudnn] pulls the CUDA/cuDNN libraries as pip wheels (no CUDA base
 # image needed). Exactly one of these must be installed.
-cpu = ["onnxruntime>=1.27.0"]
-# Pinned to the 1.26 line: it is the last onnxruntime-gpu that targets CUDA 12,
-# whose CUDA/cuDNN pip wheels are published. 1.27 moved to CUDA 13, whose
-# runtime wheels do not yet exist on any index.
-cuda = ["onnxruntime-gpu[cuda,cudnn]>=1.26.0,<1.27.0"]
+cpu = ["onnxruntime>=1.32.0"]
+# 1.27+ targets CUDA 13, which needs NVIDIA driver 580+ and a GPU of compute
+# capability 7.5 (Turing) or newer.
+cuda = ["onnxruntime-gpu[cuda,cudnn]>=1.32.0"]
 
 [dependency-groups]
 dev = [
@@ -95,18 +94,3 @@ trailing-comment-alignment = true
 # Local dev / tests use the CPU extra: `uv sync --extra cpu` (see the justfile).
 # The CUDA image builds with `--extra cuda`.
 conflicts = [[{ extra = "cpu" }, { extra = "cuda" }]]
-
-# The CUDA 12 / cuDNN runtime wheels that onnxruntime-gpu[cuda,cudnn] depends on
-# are published on both PyPI and NVIDIA's index; pin them to NVIDIA's index for
-# a stable source.
-[[tool.uv.index]]
-name = "nvidia"
-url = "https://pypi.nvidia.com"
-explicit = true
-
-[tool.uv.sources]
-nvidia-cuda-runtime-cu12 = { index = "nvidia" }
-nvidia-cuda-nvrtc-cu12 = { index = "nvidia" }
-nvidia-cufft-cu12 = { index = "nvidia" }
-nvidia-curand-cu12 = { index = "nvidia" }
-nvidia-cudnn-cu12 = { index = "nvidia" }

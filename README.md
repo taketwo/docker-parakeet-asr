@@ -128,7 +128,7 @@ just docker-down
 
 - The ONNX weights are a [community conversion](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx), not an official NVIDIA release.
 - `onnx-asr` is pinned exactly. Getting *raw* VAD regions — rather than the library's over-segmented merge — requires two private methods, so a patch release can break it. Upgrading means re-checking both against real audio.
-- `:cuda` pins `onnxruntime-gpu` to the 1.26 line, the last targeting CUDA 12. The 1.27 line moved to CUDA 13, whose runtime wheels are not published.
+- `:cuda` runs on CUDA 13: it needs NVIDIA driver 580 or newer and a Turing-or-newer GPU (compute capability 7.5+). On anything older, use `:latest`.
 - One request at a time; no streaming, no timestamps, no auth.
 
 ## License
