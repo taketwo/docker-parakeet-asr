@@ -43,7 +43,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 # The CUDA/cuDNN libraries ship as pip wheels under site-packages/nvidia/*/lib,
 # which are not on the dynamic loader path. Without this, onnxruntime-gpu fails
-# to create the CUDA provider (missing libcublasLt.so.12 etc.) and silently
+# to create the CUDA provider (missing libcublasLt etc.) and silently
 # falls back to CPU. Register the wheel lib dirs with ldconfig. No-op on the CPU
 # image, where the nvidia/ directory does not exist.
 RUN set -e; \
