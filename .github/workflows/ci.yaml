@@ -9,10 +9,10 @@ jobs:
   code:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: false
 
@@ -34,17 +34,11 @@ jobs:
   container:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      # The transcription step below loads the model, which is a 2.4 GB download on
-      # a cold runner. The weights are pinned by model name, so the key only changes
-      # when the model does.
-      - name: Cache model weights
-        uses: actions/cache@v6
-        with:
-          path: data/hf-cache
-          key: hf-nemo-parakeet-tdt-0.6b-v3
-
+      # The transcription step downloads the 2.4 GB model on every run. That is
+      # deliberate: restoring it from the Actions cache measured slower than
+      # fetching it from Hugging Face.
       - name: Build and start production container
         run: |
           docker compose -f docker/compose.yaml build parakeet-asr-cpu-prod
@@ -69,10 +63,3 @@ jobs:
       - name: Stop container
         if: always()
         run: docker compose -f docker/compose.yaml --profile cpu-prod down
-
-      # The container runs as root and writes the weights into the bind-mounted
-      # data/ as root. Most land world-readable, but the hub's trees/ metadata is
-      # written 0600, which the cache save at the end of the job cannot read.
-      - name: Take ownership of the model cache
-        if: always()
-        run: sudo chown -R "$(id -u):$(id -g)" data
