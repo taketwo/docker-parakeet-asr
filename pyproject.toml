@@ -12,7 +12,7 @@ dependencies = [
   "huggingface-hub>=1.24.0",
   "numpy>=2.5.1",
   # Pinned exactly: we depend on onnx-asr's private VAD internals
-  # (vad._encode / vad._find_segments). See .claude/CLAUDE.md "onnx-asr version pin".
+  # (vad._encode / vad._find_segments), which can change in any release.
   "onnx-asr==0.12.0",
   "pydantic-settings>=2.14.2",
   "python-multipart>=0.0.32",

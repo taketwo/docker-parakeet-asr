@@ -18,7 +18,8 @@ from parakeet_asr.audio import SAMPLE_RATE
 
 if TYPE_CHECKING:
     # Concrete type (not the public Vad protocol) so the private _encode /
-    # _find_segments methods we rely on are visible. See the version-pin note.
+    # _find_segments methods we rely on are visible. See the onnx-asr pin in
+    # pyproject.toml.
     from onnx_asr.models.silero import SileroVad
 
 # Silero at 16kHz uses a 512-sample hop and 64 samples of left context.
