@@ -7,12 +7,28 @@ _compose := "docker compose -f docker/compose.yaml --profile " + _profile
 default:
     @just --list
 
+# Set up development environment
+setup:
+    uv sync --extra cpu
+
+# Pin ruff, tombi and ty to their latest releases
+upgrade-checkers: && setup fix-format
+    uv remove --dev --no-sync ruff tombi ty
+    uv add --dev --bounds exact --no-sync ruff tombi ty
+
 # Run all checks
 check: check-format check-lint check-type
 
-# Verify code formatting
-check-format:
+# Verify formatting
+check-format: check-format-ruff check-format-tombi
+
+# Verify Python formatting
+check-format-ruff:
     uv run ruff format --check .
+
+# Verify pyproject.toml formatting
+check-format-tombi:
+    uv run tombi format --check pyproject.toml
 
 # Run linting checks
 check-lint:
@@ -26,8 +42,15 @@ check-type:
 fix: fix-format fix-lint
 
 # Auto-format code
-fix-format:
+fix-format: fix-format-ruff fix-format-tombi
+
+# Auto-format Python code
+fix-format-ruff:
     uv run ruff format .
+
+# Auto-format pyproject.toml
+fix-format-tombi:
+    uv run tombi format pyproject.toml
 
 # Auto-fix linting issues
 fix-lint:
